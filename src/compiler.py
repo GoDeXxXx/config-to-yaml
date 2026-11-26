@@ -78,6 +78,7 @@ def translate(source):
         token, value = node.children
         name = str(token)
         if name in constants:
-            raise ValueError(f"{token.line}:{token.column}: повтор имени {name}")
+            position = f"{token.line}:{token.column}"
+            raise ValueError(f"{position}: повтор имени {name}")
         constants[name] = evaluate(value, constants)
     return constants
