@@ -1,0 +1,18 @@
+start: declaration* value?
+declaration: NAME "=" value ";"
+?value: SCIENTIFIC -> number
+      | STRING -> string
+      | array
+      | expression
+array: "[" [value (";" value)*] "]"
+expression: "|" OP operand+ "|"
+?operand: value | NAME -> reference | INTEGER -> number
+OP: "+" | "-" | "*" | "/" | "len" | "max"
+SCIENTIFIC.2: /[+-]?\d+\.?\d*[eE][+-]?\d+/
+INTEGER: /[+-]?\d+/
+STRING: /@"([^"\\\n]|\\.)*"/
+NAME: /[a-z][a-z0-9_]*/
+COMMENT: /(?ms:^[ \t]*=begin[ \t]*\r?\n.*?^[ \t]*=cut[ \t]*(?=\r?$))/
+%ignore COMMENT
+%import common.WS
+%ignore WS
