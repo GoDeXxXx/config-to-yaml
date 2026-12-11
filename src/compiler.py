@@ -81,7 +81,7 @@ def evaluate(node, constants):
 
 
 def translate(source):
-    """Вернуть итоговое значение или словарь объявленных констант."""
+    """Вычислить итоговое значение, если оно задано после объявлений."""
     constants = {}
     for node in parse(source).children:
         if node.data != "declaration":
@@ -92,4 +92,4 @@ def translate(source):
             position = f"{token.line}:{token.column}"
             raise ValueError(f"{position}: повтор имени {name}")
         constants[name] = evaluate(value, constants)
-    return constants
+    return None

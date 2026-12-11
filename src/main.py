@@ -18,8 +18,8 @@ def main():
     try:
         source = options.input.read_text(encoding="utf-8-sig")
         value = translate(source)
-        print(yaml.safe_dump(value, allow_unicode=True, sort_keys=False),
-              end="")
+        if value is not None:
+            print(yaml.safe_dump(value, allow_unicode=True), end="")
     except (OSError, ValueError, RecursionError) as error:
         print(f"Ошибка: {error}", file=sys.stderr)
         return 1

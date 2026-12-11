@@ -22,14 +22,24 @@ class CliTests(unittest.TestCase):
 
     def test_examples(self):
         """Каждый пример даёт корректный YAML с ожидаемым результатом."""
-        cases = [("studio", "seconds", 32), ("library", "after_return", 9),
-                 ("greenhouse", "peak", 21.5)]
-        for name, key, value in cases:
+        shelves = [["История", "География"], ["Искусство"]]
+        cases = [("studio", 32), ("library", [shelves, 9]),
+                 ("greenhouse", ["Север", 21.5, 3])]
+        for name, value in cases:
             with self.subTest(example=name):
                 result = run("--input", ROOT / "examples" / f"{name}.conf")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stderr, "")
-                self.assertEqual(yaml.safe_load(result.stdout)[key], value)
+                self.assertEqual(yaml.safe_load(result.stdout), value)
+
+    def test_declarations_only(self):
+        """Объявления обрабатываются без вывода документа YAML."""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "constants.conf"
+            path.write_text("x = 1e0; y = |+ x 1|;", encoding="utf-8")
+            result = run("-i", path)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, "")
 
     def test_empty_stdout_on_error(self):
         """Даже после первого объявления ошибка не создаёт частичный YAML."""

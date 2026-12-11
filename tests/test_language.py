@@ -42,13 +42,14 @@ class LanguageTests(unittest.TestCase):
                 self.assertEqual(translate(source), expected)
 
     def test_declarations(self):
-        """Результат последовательности объявлений сохраняет имена."""
-        self.assertEqual(translate("x = 1e0; y = |+ x 1|;"),
-                         {"x": 1, "y": 2})
+        """Объявления задают константы только на время трансляции."""
+        source = "x = 1e0; y = |+ x 1|;"
+        self.assertIsNone(translate(source))
+        self.assertEqual(translate(source + " |* y 3|"), 6)
 
     def test_invalid(self):
         """Синтаксические и смысловые ошибки имеют координаты."""
-        cases = ["a = 3;", "A = 1e0;", "x = 1e0", "1.2e", "[1e0, 2e0]",
+        cases = ['{"x": 1e0}', "x: 1e0", "a = 3;", "A = 1e0;", "x = 1e0", "1.2e", "[1e0, 2e0]",
                  '@"строка', "=begin\ntext", "x = 1e0; x = 2e0;",
                  "|+ x 1|", "|/ 1 0|", "|- 2|", "|len 1|", "|max []|",
                  '|* @"x" 2|', "|? 1 2|", "1e9999", "|max 1 2"]
